@@ -81,7 +81,12 @@ export default function MapView({
     map.on("load", sync);
     mapa.current = map;
     overlay.current = ov;
-    return () => map.remove();
+    // Si la página se abre en una pestaña en segundo plano el mapa nace con tamaño 0: se reajusta al mostrarse
+    const ajustar = () => map.resize();
+    const ro = new ResizeObserver(ajustar);
+    ro.observe(cont.current.parentElement);
+    document.addEventListener("visibilitychange", ajustar);
+    return () => { ro.disconnect(); document.removeEventListener("visibilitychange", ajustar); map.remove(); };
   }, []);
 
   useEffect(() => {
